@@ -39,6 +39,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .it .t{all:unset;cursor:pointer;display:block;touch-action:manipulation}.it .t:focus-visible{outline:3px solid #f0a500}.it .t b{font-size:19px;line-height:1.35;display:block}
 .it .t span{font-size:15px;color:var(--soft);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bm{border:0;background:none;padding:0;width:46px}.bm svg{width:26px;height:26px}.bm[aria-pressed=true]{background:none;color:var(--red)}.bm[aria-pressed=true] svg{fill:currentColor}
+.ac{display:grid;justify-items:center}.rm{min-height:44px;padding:0 9px;border:0;background:none;color:var(--red);font-size:15px}
 mark{background:var(--hy);color:inherit}.set{border-top:1px solid var(--edge);padding:16px 0}.set h3{font-size:19px;margin-bottom:8px}
 </style>
 <div id="home">
@@ -142,7 +143,7 @@ let tT=0;function toast(m,b,f){const t=$('toast');t.children[0].textContent=m;t.
 let tab='list',q='',ix='가나다';
 $('tabs').firstChild.innerHTML=[['list','목록','list'],['idx','색인','idx'],['bm','책갈피','bm'],['box','보관함','box']].map(([k,t,i])=>`<button role="tab" data-tab="${k}">${ic(i)}${t}</button>`).join('');
 const item=n=>{const d=D(n.date);let sn=n.body.replace(/\s+/g,' '),h=esc(sn.slice(0,70));if(q){const i=sn.toLowerCase().indexOf(q.toLowerCase());if(i>=0)h=esc(sn.slice(Math.max(0,i-12),i))+'<mark>'+esc(sn.slice(i,i+q.length))+'</mark>'+esc(sn.slice(i+q.length,i+60))}
-return `<div class="it"><div class="d">${d.getMonth()+1}월<b>${d.getDate()}</b>${'일월화수목금토'[d.getDay()]}요일</div><button class="t" data-open="${esc(n.id)}"><b>${esc(name(n))}</b><span>${h||'아직 쓴 글이 없습니다'}</span><span>${esc([n.occ,...n.tags].join(' · '))}${n.done?` · 훈화함${n.took?' '+mmss(n.took):''}`:''}</span></button><button class="bm" data-bm="${esc(n.id)}" aria-pressed="${!!n.bm}" aria-label="책갈피">${ic('bm')}</button></div>`};
+return `<div class="it"><div class="d">${d.getMonth()+1}월<b>${d.getDate()}</b>${'일월화수목금토'[d.getDay()]}요일</div><button class="t" data-open="${esc(n.id)}"><b>${esc(name(n))}</b><span>${h||'아직 쓴 글이 없습니다'}</span><span>${esc([n.occ,...n.tags].join(' · '))}${n.done?` · 훈화함${n.took?' '+mmss(n.took):''}`:''}</span></button><div class="ac"><button class="bm" data-bm="${esc(n.id)}" aria-pressed="${!!n.bm}" aria-label="책갈피">${ic('bm')}</button><button class="rm" data-rm="${esc(n.id)}" aria-label="${esc(name(n))} 삭제">삭제</button></div></div>`};
 const group=(a,f)=>{const m=new Map;for(const n of a)for(const k of [].concat(f(n)))(m.get(k)||m.set(k,[]).get(k)).push(n);return m};
 const cho=t=>{const c=t.charCodeAt(0)-44032;if(c>=0&&c<11172)return 'ㄱㄱㄴㄷㄷㄹㅁㅂㅂㅅㅅㅇㅈㅈㅊㅋㅌㅍㅎ'[Math.floor(c/588)];return '기타'};
 const ym=n=>`${+n.date.slice(0,4)}년 ${+n.date.slice(5,7)}월`;
@@ -185,6 +186,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.tab){tab=d.tab;home();scrollTo(0,0)}else if(d.open)go('e-'+d.open);else if(d.read)go('r-'+d.read);
  else if('new' in d){mode='w';go('e-'+mk({}).id)}else if('demo' in d)demo();
  else if(d.bm){const n=N[d.bm];n.bm=!n.bm;touch(n);home();toast(n.bm?'책갈피에 꽂았습니다':'책갈피를 뺐습니다')}
+ else if(d.rm){const n=N[d.rm];n.del=Date.now();touch(n);home();toast(`‘${name(n)}’ 삭제함 (휴지통에 보관)`,'되돌리기',()=>{n.del=0;touch(n);if(!cur&&!rn)home()})}
  else if(d.ix){ix=d.ix;home()}else if(d.jump)$(d.jump).scrollIntoView({block:'start'});
  else if(d.ln){S.ln=d.ln;saveS();home()}else if(d.fs){S.fs=+d.fs;saveS();home()}
  else if(d.back){N[d.back].del=0;touch(N[d.back]);home()}
